@@ -178,7 +178,7 @@ struct WebView: UIViewRepresentable {
               }
             }catch(e){}})();
             """
-            webView.evaluateJavascript(js)
+            webView.evaluateJavaScript(js)
         }
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
