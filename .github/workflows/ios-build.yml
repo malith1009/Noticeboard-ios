@@ -1,0 +1,41 @@
+name: Build NoticeBoard iOS IPA (Unsigned)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build iOS App (Unsigned)
+        run: |
+          PROJ=$(find . -maxdepth 3 -name "NoticeBoard.xcodeproj" -print -quit)
+          echo "Found project: $PROJ"
+          if [ -z "$PROJ" ]; then
+            echo "ERROR: NoticeBoard.xcodeproj not found in repository!"
+            exit 1
+          fi
+          xcodebuild -project "$PROJ" \
+            -target NoticeBoard \
+            -configuration Release \
+            -sdk iphoneos \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CONFIGURATION_BUILD_DIR="$PWD/build"
+
+      - name: Package Unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -r ./build/NoticeBoard.app Payload/
+          zip -r NoticeBoard-unsigned.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NoticeBoard-IPA
+          path: NoticeBoard-unsigned.ipa
